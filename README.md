@@ -1,18 +1,19 @@
 # Mil Digital — Report Web Base
 
-Aplikasi web berbasis database untuk generate report perusahaan.
+Aplikasi web untuk otomatisasi analisis laporan iklan Shopee: upload data mentah, bandingkan dua periode (month-to-date vs month-to-date), dan hasilkan tabel perbandingan metrik, findings, pivot produk, serta catatan tim secara otomatis.
 
-## Status
+## Stack
 
-Tahap awal — inisialisasi repository. Stack dan struktur aplikasi menyusul.
+- Next.js (App Router) + TypeScript
+- Tailwind CSS
+- Framer Motion (animasi)
+- Data saat ini di-mock di `src/lib/mock-data.ts`, disiapkan agar mudah disambungkan ke PostgreSQL (lihat `src/lib/db/schema.sql`).
 
 ## Getting Started
 
 ```bash
-git clone https://github.com/Jonathanhenry99/Mil-Digital.git
-cd Mil-Digital
+npm install
+npm run dev
 ```
 
-## Struktur
-
-Belum ada. Akan diisi seiring pengembangan.
+Buka [http://localhost:3000](http://localhost:3000).
