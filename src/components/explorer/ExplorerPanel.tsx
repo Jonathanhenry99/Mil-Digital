@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Database, ListFilter, Plus, Trash2, UploadCloud } from "lucide-react";
 import { parseCsvFile } from "@/lib/csv";
+import { formatDateRangeLabel } from "@/lib/format";
 import {
   applyFilters,
   buildMetricDefs,
@@ -73,6 +74,8 @@ export default function ExplorerPanel({
   }, []);
 
   const dataset = datasets.find((d) => d.id === datasetId);
+  const periodDatasets = useMemo(() => datasets.filter((d) => d.id.startsWith("period:")), [datasets]);
+  const uploadDatasets = useMemo(() => datasets.filter((d) => !d.id.startsWith("period:")), [datasets]);
 
   const numericColumns = useMemo(() => (dataset ? detectNumericColumns(dataset) : []), [dataset]);
   const metricDefs = useMemo(
@@ -116,9 +119,16 @@ export default function ExplorerPanel({
         return;
       }
       const id = generateId("dataset");
+      const baseName = file.name.replace(/\.csv$/i, "");
+      // Mirror the main Upload page: if the CSV carries a detectable Shopee
+      // "Periode" row, name the dataset by that date range instead of the
+      // raw filename, so it stays identifiable when picking periods to compare.
+      const label = parsed.metadata.periode
+        ? `${formatDateRangeLabel(parsed.metadata.periode.start, parsed.metadata.periode.end)} · ${baseName}`
+        : baseName;
       const newDataset: Dataset = {
         id,
-        label: file.name.replace(/\.csv$/i, ""),
+        label,
         headers: parsed.headers,
         rows: parsed.rows,
         createdAt: new Date().toISOString(),
@@ -177,11 +187,24 @@ export default function ExplorerPanel({
                 onChange={(e) => setDatasetId(e.target.value)}
                 className="focus-ring mt-1 w-full truncate rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-sm outline-none"
               >
-                {datasets.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.label}
-                  </option>
-                ))}
+                {periodDatasets.length > 0 && (
+                  <optgroup label="Periode Tersimpan">
+                    {periodDatasets.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {uploadDatasets.length > 0 && (
+                  <optgroup label="Dataset Upload Manual">
+                    {uploadDatasets.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
             </div>
             <div>

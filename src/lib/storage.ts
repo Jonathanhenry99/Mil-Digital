@@ -3,6 +3,7 @@
 // data disimpan. Saat backend PostgreSQL siap, isi fungsi ini tinggal
 // diganti menjadi fetch() ke API route tanpa mengubah kode UI yang memanggilnya.
 
+import { formatDateRangeLabel } from "./format";
 import { MOCK_PERIODS } from "./mock-data";
 import type { CustomMetric, Dataset, ReportPeriod, TeamCommentState, TeamKey } from "./types";
 
@@ -138,9 +139,14 @@ export function periodToDataset(period: ReportPeriod): Dataset {
     "Produk Terjual",
     "Omzet Penjualan",
   ];
+  // Always surface the date range in the label, even when the period has a
+  // custom name, so a period stays identifiable by date in dataset pickers
+  // (e.g. when comparing periods in Data Explorer).
+  const dateRange = formatDateRangeLabel(period.dateStart, period.dateEnd);
+  const label = period.label === dateRange ? `${dateRange} (periode)` : `${period.label} · ${dateRange}`;
   return {
     id: `period:${period.id}`,
-    label: `${period.label} (tersimpan)`,
+    label,
     headers,
     rows: period.rows.map((r) => ({
       "Nama Produk": r.productName,
